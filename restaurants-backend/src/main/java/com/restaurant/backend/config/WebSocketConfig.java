@@ -20,9 +20,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        // The WebSocket connection URL React will connect to
         registry.addEndpoint("/ws")
-                .setAllowedOrigins("http://localhost:5173")
+                .setAllowedOriginPatterns(
+                    "http://localhost:5173",
+                    "https://spiceroute-nine.vercel.app"
+                )
                 .withSockJS();
     }
 }
