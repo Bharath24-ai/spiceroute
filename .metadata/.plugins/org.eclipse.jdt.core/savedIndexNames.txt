@@ -63,7 +63,6 @@ INDEX VERSION 1.134+C:\Desktop\restaurant-workspace\.metadata\.plugins\org.eclip
 804527136.index
 1905018848.index
 3889122565.index
-2188207491.index
 2111227126.index
 3047750503.index
 3076451835.index
