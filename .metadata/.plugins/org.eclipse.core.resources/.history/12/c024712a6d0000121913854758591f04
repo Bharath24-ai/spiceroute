@@ -1,0 +1,62 @@
+
+package com.restaurant.backend.controller;
+
+import com.restaurant.backend.entity.Role;
+import com.restaurant.backend.entity.User;
+import com.restaurant.backend.repository.UserRepository;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/users")
+@CrossOrigin(origins = "http://localhost:5173")
+
+public class UserController {
+
+    private final UserRepository userRepository;
+
+    public UserController(UserRepository userRepository) {
+		super();
+		this.userRepository = userRepository;
+	}
+
+	public record LoginRequest(String email, String password) {}
+
+    // Login endpoint for Customer, Kitchen Admin, and Private Rider
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        Optional<User> userOpt = userRepository.findByEmail(request.email());
+        if (userOpt.isPresent() && userOpt.get().getPassword().equals(request.password())) {
+            User user = userOpt.get();
+            user.setPassword(null); // Never send password back to React
+            return ResponseEntity.ok(user);
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "Invalid email or password"));
+    }
+
+    // Register a new Customer
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody User user) {
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Email already registered"));
+        }
+        if (user.getRole() == null) {
+            user.setRole(Role.CUSTOMER);
+        }
+        User saved = userRepository.save(user);
+        saved.setPassword(null);
+        return ResponseEntity.ok(saved);
+    }
+
+    // Get all private in-house delivery riders for the Kitchen dropdown
+    @GetMapping("/riders")
+    public List<User> getRiders() {
+        return userRepository.findByRole(Role.DELIVERY_RIDER);
+    }
+}

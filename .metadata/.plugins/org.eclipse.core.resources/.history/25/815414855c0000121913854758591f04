@@ -1,0 +1,91 @@
+package com.restaurant.backend.controller;
+
+import com.restaurant.backend.entity.*;
+import com.restaurant.backend.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/orders")
+@CrossOrigin(origins = "http://localhost:5173")
+
+public class OrderController {
+
+    private final OrderRepository orderRepository;
+    private final UserRepository userRepository;
+    private final MenuItemRepository menuItemRepository;
+
+    // Simple request DTO for placing an order
+    public record OrderItemRequest(Long menuItemId, Integer quantity) {}
+    public record PlaceOrderRequest(Long customerId, String deliveryAddress, List<OrderItemRequest> items) {}
+
+    // Customer: place a new order
+    @PostMapping
+    public Order placeOrder(@RequestBody PlaceOrderRequest request) {
+        User customer = userRepository.findById(request.customerId())
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        Order order = new Order();
+        order.setCustomer(customer);
+        order.setDeliveryAddress(request.deliveryAddress());
+        order.setStatus(OrderStatus.PLACED);
+
+        List<OrderItem> orderItems = new ArrayList<>();
+        double total = 0.0;
+
+        for (OrderItemRequest itemReq : request.items()) {
+            MenuItem menuItem = menuItemRepository.findById(itemReq.menuItemId())
+                    .orElseThrow(() -> new RuntimeException("Menu item not found"));
+
+            OrderItem oi = new OrderItem();
+            oi.setOrder(order);
+            oi.setMenuItem(menuItem);
+            oi.setQuantity(itemReq.quantity());
+            oi.setPriceAtOrder(menuItem.getPrice());
+            orderItems.add(oi);
+
+            total += menuItem.getPrice() * itemReq.quantity();
+        }
+
+        order.setItems(orderItems);
+        order.setTotalAmount(total);
+        return orderRepository.save(order);
+    }
+
+    public OrderController(OrderRepository orderRepository, UserRepository userRepository,
+			MenuItemRepository menuItemRepository) {
+		super();
+		this.orderRepository = orderRepository;
+		this.userRepository = userRepository;
+		this.menuItemRepository = menuItemRepository;
+	}
+
+	// Kitchen Admin: view all orders (newest first)
+    @GetMapping
+    public List<Order> getAllOrders() {
+        return orderRepository.findAllByOrderByCreatedAtDesc();
+    }
+
+    // Kitchen Admin: update status (e.g., PLACED -> PREPARING -> READY_FOR_PICKUP)
+    @PatchMapping("/{orderId}/status")
+    public Order updateStatus(@PathVariable Long orderId, @RequestParam OrderStatus status) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        order.setStatus(status);
+        return orderRepository.save(order);
+    }
+
+    // Kitchen Admin: assign a private in-house delivery rider
+    @PatchMapping("/{orderId}/assign-rider")
+    public Order assignRider(@PathVariable Long orderId, @RequestParam Long riderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        User rider = userRepository.findById(riderId)
+                .orElseThrow(() -> new RuntimeException("Rider not found"));
+        order.setDeliveryRider(rider);
+        order.setStatus(OrderStatus.OUT_FOR_DELIVERY);
+        return orderRepository.save(order);
+    }
+}

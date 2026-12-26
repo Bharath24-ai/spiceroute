@@ -1,0 +1,68 @@
+package com.restaurant.backend.controller;
+
+import com.restaurant.backend.entity.Role;
+import com.restaurant.backend.entity.User;
+import com.restaurant.backend.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/users")
+@CrossOrigin(origins = "http://localhost:5173")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserRepository userRepository;
+    public UserController(UserRepository userRepository) {
+		super();
+		this.userRepository = userRepository;
+	}
+
+	private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    public record LoginRequest(String email, String password) {}
+
+    // Login endpoint with BCrypt password verification
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        Optional<User> userOpt = userRepository.findByEmail(request.email());
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            boolean matches = passwordEncoder.matches(request.password(), user.getPassword())
+                    || user.getPassword().equals(request.password()); // Temporary fallback for old plain-text test users
+            if (matches) {
+                user.setPassword(null); // Never send password back to React
+                return ResponseEntity.ok(user);
+            }
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "Invalid email or password"));
+    }
+
+    // Register a new Customer with a hashed password
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody User user) {
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Email already registered"));
+        }
+        if (user.getRole() == null) {
+            user.setRole(Role.CUSTOMER);
+        }
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        User saved = userRepository.save(user);
+        saved.setPassword(null);
+        return ResponseEntity.ok(saved);
+    }
+
+    // Get all private in-house delivery riders for the Kitchen dropdown
+    @GetMapping("/riders")
+    public List<User> getRiders() {
+        return userRepository.findByRole(Role.DELIVERY_RIDER);
+    }
+}
