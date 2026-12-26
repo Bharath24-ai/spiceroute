@@ -1292,3 +1292,103 @@ body {
     bottom: 76px;
   }
 }
+
+
+/* ===== MOBILE POLISH (Zomato / Swiggy style) ===== */
+@media (max-width: 640px) {
+  /* Single-line compact navbar */
+  .navbar-inner {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .brand span {
+    font-size: 16px;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  .loc-pill,
+  .nav-right > span,
+  .nav-tab {
+    display: none; /* Already in bottom nav on mobile */
+  }
+  .logout-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  /* Compact container with space for bottom nav */
+  .container {
+    padding: 12px 12px 96px;
+  }
+
+  /* Tighter hero so food image shows immediately */
+  .hero-split {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .hero-tags {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .glass-tag {
+    font-size: 9px;
+    padding: 4px 8px;
+  }
+  .hero-split h1 {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+  .hero-split p {
+    font-size: 12.5px;
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+
+  /* Force all 3 stat pills onto ONE clean row */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .hero-stat-pill {
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .hero-stat-pill strong {
+    font-size: 13px;
+  }
+  .hero-stat-pill span {
+    font-size: 9px;
+  }
+
+  .hero-slider {
+    height: 180px;
+    border-radius: 14px;
+  }
+
+  /* Full-width cart drawer with bottom padding so Place Order isn't cut off */
+  .drawer {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px 14px 90px;
+    gap: 12px;
+  }
+  .drawer-card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  /* Keep floating cart above the mobile bottom nav */
+  .floating-cart {
+    bottom: 68px;
+    left: 12px;
+    right: 12px;
+    padding: 10px 12px;
+  }
+}

@@ -1711,182 +1711,202 @@ export default function App() {
             >
               <h3 style={{ margin: 0, fontSize: 20 }}>Your Cart</h3>
               <div style={{ display: "flex", gap: 8 }}>
-                <button
-                  className="logout-btn"
-                  style={{ borderColor: "#ef4444", color: "#f87171" }}
-                  onClick={clearCart}
-                >
-                  Clear Cart
-                </button>
+                {cart.length > 0 && (
+                  <button
+                    className="logout-btn"
+                    style={{ borderColor: "#ef4444", color: "#f87171" }}
+                    onClick={clearCart}
+                  >
+                    Clear Cart
+                  </button>
+                )}
                 <button className="logout-btn" onClick={() => setCartOpen(false)}>
                   Close ✕
                 </button>
               </div>
             </div>
 
-            <div className="drawer-card">
-              {cart.map((c) => (
-                <div key={c.cartKey} className="cart-row">
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>{c.name}</div>
-                    {c.customLabel && (
-                      <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
-                        {c.customLabel}
+            {cart.length === 0 ? (
+              <div
+                className="drawer-card"
+                style={{ textAlign: "center", padding: "36px 20px" }}
+              >
+                <div style={{ fontSize: 36, marginBottom: 8 }}>🍽️</div>
+                <h4 style={{ margin: "0 0 6px" }}>Your cart is empty</h4>
+                <p style={{ margin: "0 0 16px", fontSize: 13, color: "#94a3b8" }}>
+                  Add a few delicious dishes from our menu to get started.
+                </p>
+                <button className="btn-grad" onClick={() => setCartOpen(false)}>
+                  Browse Menu
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="drawer-card">
+                  {cart.map((c) => (
+                    <div key={c.cartKey} className="cart-row">
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 14 }}>{c.name}</div>
+                        {c.customLabel && (
+                          <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
+                            {c.customLabel}
+                          </div>
+                        )}
+                        <div style={{ fontSize: 12, color: "#ff7b00", fontWeight: 700 }}>
+                          ₹{c.price * c.quantity}
+                        </div>
                       </div>
-                    )}
-                    <div style={{ fontSize: 12, color: "#ff7b00", fontWeight: 700 }}>
-                      ₹{c.price * c.quantity}
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <div className="stepper">
+                          <button onClick={() => updateCartQty(c.cartKey, -1)}>−</button>
+                          <span>{c.quantity}</span>
+                          <button onClick={() => updateCartQty(c.cartKey, 1)}>+</button>
+                        </div>
+                        <button
+                          onClick={() => removeFromCart(c.cartKey)}
+                          title="Remove item"
+                          style={{
+                            background: "rgba(239, 68, 68, 0.14)",
+                            border: "1px solid rgba(239, 68, 68, 0.35)",
+                            color: "#f87171",
+                            borderRadius: 8,
+                            padding: "5px 8px",
+                            fontSize: 12,
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          ✕
+                        </button>
+                      </div>
                     </div>
+                  ))}
+                  <input
+                    className="input"
+                    style={{ marginTop: 12, fontSize: 13 }}
+                    placeholder="Cooking instructions (e.g., less spicy)"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                </div>
+
+                <div className="drawer-card">
+                  <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 8 }}>
+                    Apply Coupon
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <div className="stepper">
-                      <button onClick={() => updateCartQty(c.cartKey, -1)}>−</button>
-                      <span>{c.quantity}</span>
-                      <button onClick={() => updateCartQty(c.cartKey, 1)}>+</button>
-                    </div>
-                    <button
-                      onClick={() => removeFromCart(c.cartKey)}
-                      title="Remove item"
-                      style={{
-                        background: "rgba(239, 68, 68, 0.14)",
-                        border: "1px solid rgba(239, 68, 68, 0.35)",
-                        color: "#f87171",
-                        borderRadius: 8,
-                        padding: "5px 8px",
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      ✕
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <input
+                      className="input"
+                      placeholder="Try FIRST50"
+                      value={coupon}
+                      onChange={(e) => setCoupon(e.target.value)}
+                    />
+                    <button className="logout-btn" onClick={applyCoupon}>
+                      Apply
                     </button>
                   </div>
                 </div>
-              ))}
-              <input
-                className="input"
-                style={{ marginTop: 12, fontSize: 13 }}
-                placeholder="Cooking instructions (e.g., less spicy)"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </div>
 
-            <div className="drawer-card">
-              <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 8 }}>
-                Apply Coupon
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <input
-                  className="input"
-                  placeholder="Try FIRST50"
-                  value={coupon}
-                  onChange={(e) => setCoupon(e.target.value)}
-                />
-                <button className="logout-btn" onClick={applyCoupon}>
-                  Apply
-                </button>
-              </div>
-            </div>
-
-            <div className="drawer-card">
-              <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 8 }}>
-                Payment Method
-              </div>
-              <div className="pay-grid">
-                <button
-                  className={"pay-btn " + (paymentMethod === "COD" ? "active" : "")}
-                  onClick={() => setPaymentMethod("COD")}
-                >
-                  Cash on Delivery
-                </button>
-                <button
-                  className={"pay-btn " + (paymentMethod === "UPI" ? "active" : "")}
-                  onClick={() => setPaymentMethod("UPI")}
-                >
-                  UPI / Online
-                </button>
-              </div>
-            </div>
-
-            <div className="drawer-card">
-              <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 8 }}>
-                Delivery Address
-              </div>
-              <div className="addr-chips">
-                {savedAddresses.map((a) => (
-                  <button
-                    key={a.label}
-                    type="button"
-                    className={"addr-chip " + (address === a.text ? "active" : "")}
-                    onClick={() => setAddress(a.text)}
-                  >
-                    {a.label}
-                  </button>
-                ))}
-              </div>
-              <input
-                className="input"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Enter delivery address"
-              />
-              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                <select
-                  className="select"
-                  style={{ width: 110, padding: "7px 10px", fontSize: 12 }}
-                  value={newAddrLabel}
-                  onChange={(e) => setNewAddrLabel(e.target.value)}
-                >
-                  <option value="Home">Home</option>
-                  <option value="Work">Work</option>
-                  <option value="Other">Other</option>
-                </select>
-                <button
-                  type="button"
-                  className="logout-btn"
-                  style={{ flex: 1 }}
-                  onClick={saveCurrentAddress}
-                >
-                  + Save Address
-                </button>
-              </div>
-            </div>
-
-            <div className="drawer-card">
-              <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 10 }}>
-                Bill Details
-              </div>
-              <div className="bill-line">
-                <span>Item Total</span>
-                <span>₹{itemTotal}</span>
-              </div>
-              <div className="bill-line">
-                <span>Private Delivery Fee</span>
-                <span style={{ color: "#34d399", fontWeight: 700 }}>FREE</span>
-              </div>
-              <div className="bill-line">
-                <span>GST & Taxes (5%)</span>
-                <span>₹{taxes}</span>
-              </div>
-              {discount > 0 && (
-                <div
-                  className="bill-line"
-                  style={{ color: "#34d399", fontWeight: 700 }}
-                >
-                  <span>Coupon Discount</span>
-                  <span>− ₹{discount}</span>
+                <div className="drawer-card">
+                  <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 8 }}>
+                    Payment Method
+                  </div>
+                  <div className="pay-grid">
+                    <button
+                      className={"pay-btn " + (paymentMethod === "COD" ? "active" : "")}
+                      onClick={() => setPaymentMethod("COD")}
+                    >
+                      Cash on Delivery
+                    </button>
+                    <button
+                      className={"pay-btn " + (paymentMethod === "UPI" ? "active" : "")}
+                      onClick={() => setPaymentMethod("UPI")}
+                    >
+                      UPI / Online
+                    </button>
+                  </div>
                 </div>
-              )}
-              <div className="bill-line total">
-                <span>TO PAY</span>
-                <span>₹{grandTotal}</span>
-              </div>
-            </div>
 
-            <button className="btn-grad" onClick={handlePlaceOrderClick}>
-              Place Order • ₹{grandTotal}
-            </button>
+                <div className="drawer-card">
+                  <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 8 }}>
+                    Delivery Address
+                  </div>
+                  <div className="addr-chips">
+                    {savedAddresses.map((a) => (
+                      <button
+                        key={a.label}
+                        type="button"
+                        className={"addr-chip " + (address === a.text ? "active" : "")}
+                        onClick={() => setAddress(a.text)}
+                      >
+                        {a.label}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    className="input"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Enter delivery address"
+                  />
+                  <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                    <select
+                      className="select"
+                      style={{ width: 110, padding: "7px 10px", fontSize: 12 }}
+                      value={newAddrLabel}
+                      onChange={(e) => setNewAddrLabel(e.target.value)}
+                    >
+                      <option value="Home">Home</option>
+                      <option value="Work">Work</option>
+                      <option value="Other">Other</option>
+                    </select>
+                    <button
+                      type="button"
+                      className="logout-btn"
+                      style={{ flex: 1 }}
+                      onClick={saveCurrentAddress}
+                    >
+                      + Save Address
+                    </button>
+                  </div>
+                </div>
+
+                <div className="drawer-card">
+                  <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 10 }}>
+                    Bill Details
+                  </div>
+                  <div className="bill-line">
+                    <span>Item Total</span>
+                    <span>₹{itemTotal}</span>
+                  </div>
+                  <div className="bill-line">
+                    <span>Private Delivery Fee</span>
+                    <span style={{ color: "#34d399", fontWeight: 700 }}>FREE</span>
+                  </div>
+                  <div className="bill-line">
+                    <span>GST & Taxes (5%)</span>
+                    <span>₹{taxes}</span>
+                  </div>
+                  {discount > 0 && (
+                    <div
+                      className="bill-line"
+                      style={{ color: "#34d399", fontWeight: 700 }}
+                    >
+                      <span>Coupon Discount</span>
+                      <span>− ₹{discount}</span>
+                    </div>
+                  )}
+                  <div className="bill-line total">
+                    <span>TO PAY</span>
+                    <span>₹{grandTotal}</span>
+                  </div>
+                </div>
+
+                <button className="btn-grad" onClick={handlePlaceOrderClick}>
+                  Place Order • ₹{grandTotal}
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}
