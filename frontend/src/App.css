@@ -1395,50 +1395,57 @@ body {
 
 
 @media (max-width: 640px) {
-  /* Fix floating cart shifted to the left */
   .floating-cart {
-    position: fixed;
+    position: fixed !important;
     left: 12px !important;
     right: 12px !important;
-    bottom: 72px !important;
+    bottom: 70px !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
     transform: none !important;
-    padding: 10px 12px;
-    gap: 8px;
-    box-sizing: border-box;
-    justify-content: space-between;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    border-radius: 14px !important;
   }
 
-  .floating-cart strong {
+  /* Left side: item count & price */
+  .floating-cart > div:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+  .floating-cart > div:first-child strong {
+    display: block;
     font-size: 13px;
     white-space: nowrap;
   }
-
-  .floating-cart span {
-    font-size: 11px;
-  }
-
-  .fc-cta {
-    padding: 8px 12px !important;
-    font-size: 12px !important;
+  .floating-cart > div:first-child span {
+    display: block;
+    font-size: 10.5px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  /* Make the Butter Chicken caption compact so the food shows clearly */
-  .hero-slide-caption {
-    padding: 8px 12px !important;
-    left: 8px !important;
-    right: 8px !important;
-    bottom: 8px !important;
+  /* Right side: Cancel + View Cart buttons */
+  .floating-cart > div:last-child {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0;
   }
-
-  .hero-slide-caption strong {
-    font-size: 13px !important;
+  .floating-cart button {
+    padding: 7px 10px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
   }
-
-  .hero-slide-caption span {
-    font-size: 10.5px !important;
+  .fc-cta {
+    padding: 7px 12px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
   }
 }
