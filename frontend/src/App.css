@@ -1392,3 +1392,53 @@ body {
     padding: 10px 12px;
   }
 }
+
+
+@media (max-width: 640px) {
+  /* Fix floating cart shifted to the left */
+  .floating-cart {
+    position: fixed;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 72px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    transform: none !important;
+    padding: 10px 12px;
+    gap: 8px;
+    box-sizing: border-box;
+    justify-content: space-between;
+  }
+
+  .floating-cart strong {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .floating-cart span {
+    font-size: 11px;
+  }
+
+  .fc-cta {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+  }
+
+  /* Make the Butter Chicken caption compact so the food shows clearly */
+  .hero-slide-caption {
+    padding: 8px 12px !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+  }
+
+  .hero-slide-caption strong {
+    font-size: 13px !important;
+  }
+
+  .hero-slide-caption span {
+    font-size: 10.5px !important;
+  }
+}
