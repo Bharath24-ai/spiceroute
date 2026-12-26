@@ -61,6 +61,9 @@ const CAT_IMAGES = {
 };
 
 function getDishImage(item) {
+  if (item.imageUrl && item.imageUrl.trim() !== "") {
+    return item.imageUrl.trim();
+  }
   const n = (item.name || "").toLowerCase();
 
   if (n.includes("chicken biryani") || n.includes("dum biryani"))
@@ -199,6 +202,7 @@ export default function App() {
     description: "",
     price: "",
     category: "Main Course",
+    imageUrl: "",
   });
   const [orderFilter, setOrderFilter] = useState("ACTIVE");
   const [editingDishId, setEditingDishId] = useState(null);
@@ -593,6 +597,7 @@ export default function App() {
       description: item.description || "",
       price: item.price,
       category: item.category || "Main Course",
+      imageUrl: item.imageUrl || "",
     });
   };
 
@@ -602,7 +607,7 @@ export default function App() {
     const payload = {
       ...newDish,
       price: parseFloat(newDish.price),
-      imageUrl: null,
+      imageUrl: newDish.imageUrl?.trim() || null,
       available: true,
     };
     if (editingDishId) {
@@ -613,7 +618,13 @@ export default function App() {
       await api.post("/menu", payload);
       showToast("Dish added!");
     }
-    setNewDish({ name: "", description: "", price: "", category: "Main Course" });
+    setNewDish({
+      name: "",
+      description: "",
+      price: "",
+      category: "Main Course",
+      imageUrl: "",
+    });
     const [availRes, allRes] = await Promise.all([
       api.get("/menu"),
       api.get("/menu/all"),
@@ -1099,7 +1110,7 @@ export default function App() {
                       {order.deliveryRider && (
                         <>
                           {" "}
-                          • Rider:{" "}
+                          - Rider:{" "}
                           <strong style={{ color: "#fff" }}>
                             {order.deliveryRider.name}
                           </strong>{" "}
@@ -1383,7 +1394,15 @@ export default function App() {
                     setNewDish({ ...newDish, category: e.target.value })
                   }
                 />
-                {newDish.name && (
+                <input
+                  className="input"
+                  placeholder="Image URL (optional)"
+                  value={newDish.imageUrl}
+                  onChange={(e) =>
+                    setNewDish({ ...newDish, imageUrl: e.target.value })
+                  }
+                />
+                {(newDish.name || newDish.imageUrl) && (
                   <img
                     src={getDishImage(newDish)}
                     alt="Preview"
